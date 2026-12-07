@@ -1,2 +1,71 @@
 # Generrtor-Video
-Vai gerar e criar e postar video nas plataformas automaticos
+
+Site interativo que transforma um roteiro de vídeo em vídeos animados prontos para
+publicação, com aprovação humana em cada etapa e agendamento para Instagram e YouTube.
+
+## Fluxo completo
+
+1. **Roteiro** — você coloca o roteiro do vídeo e ajusta configurações (tom, ritmo,
+   público, voz da narração, plataformas).
+2. **Análise da IA** — o roteiro é enviado para a IA (endpoint `/api/ai/analyze`),
+   que divide em cenas, extrai palavras-chave, define durações e monta legendas.
+3. **Imagens animadas** — cada cena recebe uma imagem em movimento (canvas animado:
+   gradientes, motifs cinéticos, glow). Nada é estático.
+4. **Áudio** — narração por voz (browser) + trilha instrumental sintetizada
+   (Web Audio) por cena.
+5. **Revisão** — você ouve o áudio e confere as imagens, e aprove cada etapa.
+6. **Montar vídeo** — o vídeo é composto em tempo real: animação do canvas + áudio
+   + legenda gravados via MediaRecorder em arquivo `.webm` real. Sempre são gerados:
+   - 1 **curto** para o **Instagram** (9:16)
+   - 1 **curto** para o **YouTube** (Shorts, 9:16)
+   - 1 **longo** para o **YouTube** (16:9)
+7. **Capa, legenda e hashtags** — capa (PNG), legenda no tempo (baixável em `.vtt`)
+   e hashtags por plataforma.
+8. **Liberar e aprovar** — você visualiza o vídeo final com capa, legenda e hashtags
+   e aprova para liberar a publicação.
+9. **Publicar** — os vídeos são agendados no **melhor horário do dia da semana**
+   para cada plataforma, maximizando a visualização.
+
+## GitHub Pages
+
+O site está configurado para ser publicado no **GitHub Pages** automaticamente:
+
+- `.github/workflows/deploy.yml` builda a exportação estática (com `basePath`
+  `/Generrtor-Video`) e envia para o Pages em qualquer push para `main` ou para o
+  branch atual de sessão.
+- O deploy gera o site em `https://harahelkrama-droid.github.io/Generrtor-Video/`.
+- Em hospedagem estática a rota `/api/ai/analyze` não existe; o frontend faz
+  **fallback automático** para o motor de análise local, então o fluxo inteiro
+  continua funcional no Pages.
+- Para rodar o mesmo build localmente: `npm run pages:build` (gera o `out/`).
+
+## Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+Acesse `http://localhost:3000` (o dev server já binda em `0.0.0.0` para preview).
+
+Para produção:
+
+```bash
+npm run build
+npm run start
+```
+
+## Como funciona
+
+- **Imagens e animação**: `lib/sceneDraw.ts` pinta os frames no canvas; os previews
+  usam `requestAnimationFrame` e o vídeo final é gravado com `canvas.captureStream`.
+- **Áudio**: `lib/audioEngine.ts` sintetiza a trilha com `OfflineAudioContext`
+  (arpejos, pad, pulso grave) e usa `speechSynthesis` para a narração no preview.
+- **Vídeo**: `lib/videoRenderer.ts` combina o stream de vídeo do canvas com a trilha
+  de áudio via `MediaRecorder` (Chrome/Edge recomendados).
+- **Publicação**: `lib/publish.ts` contém a tabela de melhores horários por dia da
+  semana e formato; o agendamento real exige a conexão das contas do Instagram e do
+  YouTube (os botões de conexão são placeholders para essa integração).
+- **IA**: `app/api/ai/analyze` usa um motor de análise local (sem chave de API).
+  Para conectar um provedor real (OpenAI, Gemini...), troque a chamada dentro do
+  endpoint — a resposta mantém o mesmo formato.
