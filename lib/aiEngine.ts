@@ -82,6 +82,7 @@ interface StructuredScript {
   title: string;
   estimatedDuration: string;
   scenario: string;
+  pronunciations: Record<string, string>;
   scenes: RawScene[];
 }
 
@@ -99,6 +100,7 @@ function parseStructuredScript(script: string): StructuredScript | null {
     title: "",
     estimatedDuration: "",
     scenario: "",
+    pronunciations: {},
     scenes: [],
   };
   let current: RawScene | null = null;
@@ -165,6 +167,16 @@ function parseStructuredScript(script: string): StructuredScript | null {
       continue;
     }
     if (KEYS.test(line)) continue; // ignora chaves sem valor
+    const pronHeader = line.match(/^pron[uú]ncia\s*:\s*(.*)$/i);
+    if (pronHeader) {
+      hasStructure = true;
+      const rest = pronHeader[1].trim();
+      if (rest) {
+        const pm = rest.match(/^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*[=:]\s*(.+)$/);
+        if (pm) result.pronunciations[pm[1].trim()] = pm[2].trim();
+      }
+      continue;
+    }
     if ((m = line.match(dialogueLine))) {
       hasStructure = true;
       const speaker = m[1].trim();
@@ -173,6 +185,13 @@ function parseStructuredScript(script: string): StructuredScript | null {
       const quoted = content.match(/"([^"]+)"/);
       const text = quoted ? quoted[1].trim() : content.replace(/^\(.*?\)\s*/, "").trim();
       ensureScene("").dialogues.push({ speaker, text, raw: content });
+      continue;
+    }
+    // linha livre "Nome = forma de pronunciar" → pronúncia
+    const pronFree = line.match(/^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*=\s*(.+)$/);
+    if (pronFree) {
+      hasStructure = true;
+      result.pronunciations[pronFree[1].trim()] = pronFree[2].trim();
       continue;
     }
     // linha livre: adiciona ao visual da cena atual (descrição contínua)
@@ -361,6 +380,71 @@ export function improveScript(input: string): ImproveResult {
 }
 
 // ---------------------------------------------------------------------------
+// Pronúncia dos personagens
+// O roteiro pode definir como cada nome deve ser falado:
+//   Pronúncia: Zhuang Fangyi = Shuang Fang-yi
+//   Pronúncia:
+//     Zhuang Fangyi = Shuang Fang-yi
+//     Liino = Li-ino
+// Também aceita linhas livres do tipo "Nome = forma de pronunciar".
+// Isso evita que a voz da IA leia nomes estrangeiros de forma errada.
+// ---------------------------------------------------------------------------
+
+function applyPronunciations(
+  text: string,
+  pronunciations: Record<string, string>
+): string {
+  const names = Object.keys(pronunciations)
+    .filter((n) => n.trim().length > 0)
+    .sort((a, b) => b.length - a.length);
+  let out = text;
+  for (const name of names) {
+    const re = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
+    out = out.replace(re, pronunciations[name]);
+  }
+  return out;
+}
+
+/** Extrai o mapa de pronúncia do roteiro. */
+export function parsePronunciations(text: string): Record<string, string> {
+  const map: Record<string, string> = {};
+  const lines = text.split(/\r?\n/);
+  let inSection = false;
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      inSection = false;
+      continue;
+    }
+    const pronHeader = line.match(/^pron[uú]ncia\s*:\s*(.*)$/i);
+    if (pronHeader) {
+      inSection = true;
+      const rest = pronHeader[1].trim();
+      if (rest) {
+        const m = rest.match(/^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*[=:]\s*(.+)$/);
+        if (m) map[m[1].trim()] = m[2].trim();
+      }
+      continue;
+    }
+    if (inSection) {
+      const m = line.match(/^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*[=:]\s*(.+)$/);
+      if (m) {
+        map[m[1].trim()] = m[2].trim();
+        continue;
+      }
+      inSection = false; // sai da seção ao encontrar outra coisa
+    }
+    // linha livre: "Nome = forma de pronunciar"
+    const m = line.match(/^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*=\s*(.+)$/);
+    if (m) {
+      map[m[1].trim()] = m[2].trim();
+    }
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------------
 // Construção das cenas
 // ---------------------------------------------------------------------------
 
@@ -413,7 +497,8 @@ function chooseVisual(text: string, index: number): { motif: Motif; palette: Pal
 function buildStructuredScenes(
   parsed: StructuredScript,
   tone: Tone,
-  pacing: AppSettings["pacing"]
+  pacing: AppSettings["pacing"],
+  pronunciations: Record<string, string>
 ): Scene[] {
   // Cast global: todos os falantes citados. Nunca inventar personagens.
   const speakers = new Set<string>();
@@ -445,7 +530,6 @@ function buildStructuredScenes(
         .map((d) => d.text)
         .filter(Boolean)
         .join(" ");
-
       const duration =
         s.endSec > s.startSec
           ? Math.max(3, Math.min(16, s.endSec - s.startSec))
@@ -455,6 +539,10 @@ function buildStructuredScenes(
             );
 
       const visualBase = s.visual || s.title;
+      const spokenNarration = applyPronunciations(
+        dialogueText || visualBase,
+        pronunciations
+      );
       const { motif, palette } = chooseVisual(`${s.visual} ${s.title}`, i);
       const visualPrompt = [
         `Cena ${i + 1} do vídeo "${parsed.title || "o vídeo"}".`,
@@ -475,6 +563,7 @@ function buildStructuredScenes(
         index: i,
         title: s.title || titleFrom(dialogueText || visualBase, i),
         narration: dialogueText || visualBase,
+        spokenNarration,
         visualPrompt,
         motif,
         palette,
@@ -487,7 +576,12 @@ function buildStructuredScenes(
     });
 }
 
-function buildPlainScenes(script: string, tone: Tone, pacing: AppSettings["pacing"]): Scene[] {
+function buildPlainScenes(
+  script: string,
+  tone: Tone,
+  pacing: AppSettings["pacing"],
+  pronunciations: Record<string, string>
+): Scene[] {
   const paragraphs = script
     .split(/\n\s*\n+/)
     .map((p) => p.trim())
@@ -519,6 +613,7 @@ function buildPlainScenes(script: string, tone: Tone, pacing: AppSettings["pacin
       index: i,
       title: titleFrom(chunk, i),
       narration: chunk,
+      spokenNarration: applyPronunciations(chunk, pronunciations),
       visualPrompt:
         `Cena ${i + 1} de um vídeo ${TONE_ADJ[tone]}. Imagem em movimento, ` +
         `estilo ${palette}, com elementos visuais dinâmicos (${motif}), ` +
@@ -599,9 +694,13 @@ export function analyzeScriptLocal(
   const parsed = parseStructuredScript(clean);
   const sourceFormat: "structured" | "plain" = parsed ? "structured" : "plain";
 
+  // Pronúncia dos personagens (definida no roteiro) — evita a voz da IA
+  // ler nomes estrangeiros de forma errada.
+  const pronunciations = parsed?.pronunciations ?? parsePronunciations(clean);
+
   const scenes = parsed
-    ? buildStructuredScenes(parsed, settings.tone, settings.pacing)
-    : buildPlainScenes(clean, settings.tone, settings.pacing);
+    ? buildStructuredScenes(parsed, settings.tone, settings.pacing, pronunciations)
+    : buildPlainScenes(clean, settings.tone, settings.pacing, pronunciations);
 
   if (scenes.length === 0) {
     throw new Error("Não foi possível estruturar o roteiro em cenas.");
@@ -636,6 +735,7 @@ export function analyzeScriptLocal(
     scenario: parsed?.scenario || undefined,
     estimatedDuration: parsed?.estimatedDuration || undefined,
     cast,
+    pronunciations,
     sourceFormat,
   };
 }

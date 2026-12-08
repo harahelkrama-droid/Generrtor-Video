@@ -11,6 +11,7 @@ export interface Scene {
   index: number;
   title: string;
   narration: string; // texto que será falado / legendado
+  spokenNarration: string; // versão com pronúncia ajustada para o áudio
   visualPrompt: string; // descrição da imagem gerada pela IA
   motif: Motif;
   palette: PaletteKey;
@@ -43,6 +44,7 @@ export interface AnalysisResult {
   scenario?: string;
   estimatedDuration?: string;
   cast: string[]; // todos os personagens citados no roteiro
+  pronunciations: Record<string, string>; // nome -> forma de pronunciar
   sourceFormat: "structured" | "plain";
 }
 

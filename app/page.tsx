@@ -12,6 +12,7 @@ import type {
 import { buildVariant, makeCover, renderVideo } from "@/lib/videoRenderer";
 import { createSchedule } from "@/lib/publish";
 import { analyzeScriptLocal, improveScript } from "@/lib/aiEngine";
+import { speakNarration, speakStop } from "@/lib/audioEngine";
 import Stepper from "@/components/Stepper";
 import ScriptStep from "@/components/ScriptStep";
 import AnalyzeStep from "@/components/AnalyzeStep";
@@ -105,6 +106,14 @@ export default function Home() {
       setImproving(false);
     }
   }, [script]);
+
+  const handleTestVoice = useCallback(() => {
+    speakStop();
+    speakNarration(
+      "Olá! Esta é uma amostra da voz da narração do seu vídeo. Se a pronúncia dos nomes não ficar boa, ajuste na seção Pronúncia do roteiro.",
+      settings.narrationVoice
+    );
+  }, [settings.narrationVoice]);
 
   const analyze = useCallback(async () => {
     setAnalyzeError("");
@@ -323,6 +332,7 @@ export default function Home() {
             error={analyzeError}
             onAnalyze={analyze}
             onImprove={handleImprove}
+            onTestVoice={handleTestVoice}
             improving={improving}
             improveChanges={improveChanges}
             showImproved={showImproved}

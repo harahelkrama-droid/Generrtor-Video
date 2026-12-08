@@ -57,6 +57,22 @@ Texto na tela: ...
   a IA só usa os citados no roteiro.
 - `Efeito sonoro` e `Texto na tela` são respeitados na montagem.
 
+### Pronúncia dos personagens e voz
+
+A voz da narração (browser) pode pronunciar nomes estrangeiros de forma errada.
+Adicione uma seção **Pronúncia** no roteiro para definir como cada nome deve
+ser falado:
+
+```
+Pronúncia:
+  Zhuang Fangyi = Shuang Fang-yi
+  Liino = Li-ino
+```
+
+A narração do áudio usa essas formas (as legendas e imagens mantêm o nome
+original). Na configuração do passo 1, escolha a **voz da narração** e use
+**"Testar essa voz"** para ouvir antes de gerar o vídeo.
+
 ## GitHub Pages
 
 > **Dica:** no passo 1, o botão **"⚡ Melhorar roteiro"** normaliza o roteiro —

@@ -11,6 +11,7 @@ interface Props {
   error: string;
   onAnalyze: () => void;
   onImprove: () => void;
+  onTestVoice: () => void;
   improving: boolean;
   improveChanges: string[];
   showImproved: boolean;
@@ -63,6 +64,7 @@ export default function ScriptStep({
   error,
   onAnalyze,
   onImprove,
+  onTestVoice,
   improving,
   improveChanges,
   showImproved,
@@ -102,6 +104,10 @@ export default function ScriptStep({
           Use o formato estruturado (exemplo acima): Título, Duração estimada,
           Cenário e cenas com [tempo], Visual e diálogos por personagem. A IA gera
           as imagens fielmente aos personagens citados — sem inventar nenhum.
+
+          Nomes estrangeiros podem ser pronunciados errado pela voz. Adicione uma
+          seção "Pronúncia: Nome = forma de falar" (ex.: Pronúncia: Zhuang Fangyi = Shuang Fang-yi)
+          e a narração falará os nomes corretamente.
         </p>
         {error && (
           <p className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
@@ -197,6 +203,13 @@ export default function ScriptStep({
                   </option>
                 ))}
             </select>
+            <button
+              type="button"
+              className="btn-ghost mt-2 w-full text-xs"
+              onClick={onTestVoice}
+            >
+              ▶ Testar essa voz
+            </button>
           </label>
           <div className="space-y-3">
             <span className="mb-1 block text-xs font-semibold text-slate-300">
