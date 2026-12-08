@@ -39,6 +39,15 @@ O site está configurado para ser publicado no **GitHub Pages** automaticamente:
   continua funcional no Pages.
 - Para rodar o mesmo build localmente: `npm run pages:build` (gera o `out/`).
 
+### Atenção: fonte do Pages
+
+No **Settings → Pages** do repositório, a fonte **deve ser "GitHub Actions"**
+(não "Deploy from a branch"). Com a fonte "Deploy from a branch" o Pages publica
+o conteúdo cru do branch (sem o `index.html` gerado do Next.js) e o site fica
+vazio. Com "GitHub Actions" o workflow dedeploy acima faz o build e publica o
+site correto. Depois de mudar a fonte, basta dar um push (ou clicar em
+"Run workflow" no separador Actions) para o deploy rodar.
+
 ## Como rodar
 
 ```bash
