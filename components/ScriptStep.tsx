@@ -10,6 +10,10 @@ interface Props {
   loading: boolean;
   error: string;
   onAnalyze: () => void;
+  onImprove: () => void;
+  improving: boolean;
+  improveChanges: string[];
+  showImproved: boolean;
   voices: SpeechSynthesisVoice[];
 }
 
@@ -58,20 +62,35 @@ export default function ScriptStep({
   loading,
   error,
   onAnalyze,
+  onImprove,
+  improving,
+  improveChanges,
+  showImproved,
   voices,
 }: Props) {
   return (
     <div className="space-y-5 animate-fade-up">
       <div className="glass p-5">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">1. Seu roteiro</h2>
-          <button
-            type="button"
-            className="text-xs font-medium text-violet-300 hover:text-violet-200"
-            onClick={() => setScript(EXAMPLE)}
-          >
-            Usar exemplo
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="text-xs font-medium text-violet-300 hover:text-violet-200"
+              onClick={() => setScript(EXAMPLE)}
+            >
+              Usar exemplo
+            </button>
+            <button
+              type="button"
+              className="btn-ghost text-xs"
+              onClick={onImprove}
+              disabled={improving || script.trim().length < 10}
+              title="Normaliza e estrutura o roteiro, deixando os prompts da IA corretos"
+            >
+              {improving ? "Melhorando…" : "⚡ Melhorar roteiro"}
+            </button>
+          </div>
         </div>
         <textarea
           className="field min-h-[220px] font-mono text-[13px] leading-relaxed"
@@ -88,6 +107,27 @@ export default function ScriptStep({
           <p className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
             {error}
           </p>
+        )}
+
+        {showImproved && improveChanges.length > 0 && (
+          <div className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.06] p-3">
+            <p className="mb-1.5 text-xs font-bold text-emerald-200">
+              ✅ Roteiro melhorado — o que foi ajustado:
+            </p>
+            <ul className="mb-2 list-inside list-disc space-y-0.5 text-[13px] text-emerald-100/90">
+              {improveChanges.map((c, i) => (
+                <li key={i}>{c}</li>
+              ))}
+            </ul>
+            <details className="text-[13px]">
+              <summary className="cursor-pointer text-emerald-200/80 hover:text-emerald-100">
+                Ver roteiro melhorado
+              </summary>
+              <pre className="mt-2 max-h-64 overflow-auto rounded-lg border border-white/10 bg-slate-950/70 p-3 font-mono text-[12px] leading-relaxed text-slate-200">
+                {script}
+              </pre>
+            </details>
+          </div>
         )}
       </div>
 

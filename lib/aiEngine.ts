@@ -64,6 +64,7 @@ const TONE_ADJ: Record<Tone, string> = {
 interface RawDialogue {
   speaker: string;
   text: string;
+  raw: string; // conteúdo original, para reemitir no roteiro melhorado
 }
 
 interface RawScene {
@@ -171,7 +172,7 @@ function parseStructuredScript(script: string): StructuredScript | null {
       // Extrai o que está entre aspas, se houver; senão usa o conteúdo.
       const quoted = content.match(/"([^"]+)"/);
       const text = quoted ? quoted[1].trim() : content.replace(/^\(.*?\)\s*/, "").trim();
-      ensureScene("").dialogues.push({ speaker, text });
+      ensureScene("").dialogues.push({ speaker, text, raw: content });
       continue;
     }
     // linha livre: adiciona ao visual da cena atual (descrição contínua)
@@ -195,6 +196,168 @@ function blankScene(title: string): RawScene {
     soundEffects: "",
     onScreenText: "",
   };
+}
+
+// ---------------------------------------------------------------------------
+// Melhorar o roteiro
+// Normaliza/completa um roteiro estruturado ou converte um roteiro livre para
+// o formato estruturado — resultando em um roteiro "certinho" com Título,
+// Cenário, cenas com intervalo de tempo, Visual e diálogos bem formados.
+// ---------------------------------------------------------------------------
+
+export interface ImproveResult {
+  script: string;
+  changes: string[];
+}
+
+function fmtTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function ensureQuotes(raw: string): string {
+  const t = raw.trim();
+  if (/"/.test(t)) return t;
+  return `"${t}"`;
+}
+
+function normalizeStructured(parsed: StructuredScript): ImproveResult {
+  const changes: string[] = [];
+  const title = parsed.title || "Vídeo";
+  if (!parsed.title) changes.push("Adicionado título padrão para o roteiro.");
+
+  const scenario =
+    parsed.scenario || "Ambiente definido pelas cenas do roteiro.";
+  if (!parsed.scenario) changes.push("Adicionado cenário padrão.");
+
+  const estimated =
+    parsed.estimatedDuration ||
+    `${parsed.scenes.reduce((a, s) => Math.max(a, s.endSec), 0)} segundos`;
+
+  // garante que cada cena tem título, visual e intervalo de tempo
+  let cursor = 0;
+  const scenes = parsed.scenes.map((s, i) => {
+    let title = s.title || `Cena ${i + 1}`;
+    let visual = s.visual;
+    let start = s.startSec;
+    let end = s.endSec;
+
+    if (!s.title) changes.push(`Cena ${i + 1}: adicionei título "${title}".`);
+    if (!visual) {
+      visual = `${title} com os personagens citados, ambientado no cenário do roteiro.`;
+      changes.push(`Cena ${i + 1}: adicionei a descrição Visual.`);
+    }
+    if (end <= start) {
+      const dur = Math.max(5, Math.min(15, countWords(visual) / 2.3 + 1.5));
+      start = cursor;
+      end = cursor + Math.round(dur);
+      changes.push(`Cena ${i + 1}: defini o intervalo de tempo [${fmtTime(start)} - ${fmtTime(end)}].`);
+    }
+    cursor = end;
+    return { ...s, title, visual, startSec: start, endSec: end };
+  });
+
+  const lines: string[] = [
+    `Título: ${title}`,
+    `Duração estimada: ${estimated}`,
+    `Cenário: ${scenario}`,
+    "",
+  ];
+
+  scenes.forEach((s, i) => {
+    const header =
+      s.title && s.title !== `Cena ${i + 1}`
+        ? `[${fmtTime(s.startSec)} - ${fmtTime(s.endSec)}] Cena ${i + 1}: ${s.title}`
+        : `[${fmtTime(s.startSec)} - ${fmtTime(s.endSec)}] Cena ${i + 1}`;
+    lines.push(header);
+    lines.push(`Visual: ${s.visual}`);
+    for (const d of s.dialogues) {
+      lines.push(`${d.speaker}: ${ensureQuotes(d.raw)}`);
+    }
+    if (s.soundEffects) lines.push(`Efeito sonoro: ${s.soundEffects}`);
+    if (s.onScreenText) lines.push(`Texto na tela: ${s.onScreenText}`);
+    lines.push("");
+  });
+
+  if (changes.length === 0) changes.push("Roteiro já estava no formato estruturado correto.");
+  return { script: lines.join("\n").trim(), changes };
+}
+
+/** Converte um roteiro livre (parágrafos) para o formato estruturado. */
+function structurePlain(raw: string): ImproveResult {
+  const changes: string[] = ["Convertido para o formato estruturado (cenas com tempo, Visual e diálogos)."];
+
+  const paragraphs = raw
+    .split(/\n\s*\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const firstLine = raw.split("\n").find((l) => l.trim().length > 0)?.trim() ?? "";
+  const looksLikeTitle =
+    firstLine.length > 0 &&
+    firstLine.length < 60 &&
+    !/[.!?:;]/.test(firstLine) &&
+    !firstLine.match(/^(\[|#|Visual|Cena)/i);
+
+  const title = looksLikeTitle ? firstLine : "Vídeo";
+
+  // cenário: se já tem "Cenário:" usa; senão usa um ambiente neutro
+  const scenarioMatch = paragraphs.find((p) => /^cen[aá]r?io\s*:/i.test(p));
+  const scenario = scenarioMatch
+    ? scenarioMatch.replace(/^cen[aá]r?io\s*:\s*/i, "").trim()
+    : "Ambiente definido cena a cena pelo roteiro.";
+
+  const dialogueLine = /^([A-ZÀ-Ú][\w\s'’-]{1,40}?)\s*:\s*(.+)$/;
+  const lines: string[] = [
+    `Título: ${title}`,
+    `Duração estimada: ${paragraphs.length} cenas`,
+    `Cenário: ${scenario}`,
+    "",
+  ];
+
+  let cursor = 0;
+  paragraphs.forEach((p, i) => {
+    const sentence = p.split(/(?<=[.!?])\s+/)[0];
+    const words = sentence.split(/\s+/);
+    const title = (words.slice(0, 5).join(" ") || `Cena ${i + 1}`)
+      .replace(/\b\w/, (c) => c.toUpperCase());
+
+    // separa diálogos do restante
+    const dialogues: { speaker: string; raw: string }[] = [];
+    const visualParts: string[] = [];
+    for (const line of p.split("\n")) {
+      const m = line.trim().match(dialogueLine);
+      if (m) {
+        dialogues.push({ speaker: m[1].trim(), raw: m[2].trim() });
+      } else if (line.trim()) {
+        visualParts.push(line.trim());
+      }
+    }
+
+    const visual = visualParts.length ? visualParts.join(" ") : p.trim();
+    const dur = Math.max(5, Math.min(15, countWords(p) / 2.3 + 1.5));
+    const start = cursor;
+    const end = cursor + Math.round(dur);
+    cursor = end;
+
+    lines.push(`[${fmtTime(start)} - ${fmtTime(end)}] Cena ${i + 1}: ${title}`);
+    lines.push(`Visual: ${visual}`);
+    for (const d of dialogues) {
+      lines.push(`${d.speaker}: ${ensureQuotes(d.raw)}`);
+    }
+    lines.push("");
+  });
+
+  return { script: lines.join("\n").trim(), changes };
+}
+
+/** Melhorar/normalizar o roteiro do usuário. */
+export function improveScript(input: string): ImproveResult {
+  const raw = input.trim();
+  const parsed = parseStructuredScript(raw);
+  if (parsed) return normalizeStructured(parsed);
+  return structurePlain(raw);
 }
 
 // ---------------------------------------------------------------------------
@@ -291,13 +454,21 @@ function buildStructuredScenes(
               Math.min(14, Math.round(countWords(dialogueText || s.visual) / (pacing === "fast" ? 3 : pacing === "cinematic" ? 1.8 : 2.3) + 1.5))
             );
 
-      const visualBase = s.visual || `${s.title}`;
-      const visualPrompt =
-        `Cena ${i + 1} de "${parsed.title || "o vídeo"}". ${visualBase}. ` +
-        `Personagens presentes (fiéis ao roteiro): ${characters.length ? characters.join(", ") : "sem personagens citados"}. ` +
-        `Imagem em movimento, composição limpa para legenda na parte inferior.`;
-
+      const visualBase = s.visual || s.title;
       const { motif, palette } = chooseVisual(`${s.visual} ${s.title}`, i);
+      const visualPrompt = [
+        `Cena ${i + 1} do vídeo "${parsed.title || "o vídeo"}".`,
+        parsed.scenario
+          ? `Cenário: ${parsed.scenario.replace(/[.\s]+$/, "")}.`
+          : null,
+        visualBase,
+        `Personagens presentes (fiéis ao roteiro): ${
+          characters.length ? characters.join(", ") : "nenhum personagem citado"
+        }.`,
+        `Estilo visual: paleta ${palette}, elementos ${motif} animados, atmosfera ${TONE_ADJ[tone]}, composição limpa com legenda na parte inferior, sem elementos fora do roteiro.`,
+      ]
+        .filter(Boolean)
+        .join(" ");
 
       return {
         id: `scene-${i}`,
