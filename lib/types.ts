@@ -15,6 +15,10 @@ export interface Scene {
   motif: Motif;
   palette: PaletteKey;
   duration: number; // segundos
+  timeRange?: string; // ex.: "0:00 - 0:10"
+  characters: string[]; // personagens citados na cena (sem inventar)
+  onScreenText?: string; // texto exibido na tela (ex.: "Boas Festas — ...")
+  soundEffects?: string; // efeito sonoro indicado no roteiro
 }
 
 export type Motif = "aurora" | "waves" | "grid" | "particles" | "orbit" | "type";
@@ -35,6 +39,11 @@ export interface AnalysisResult {
   captions: CaptionLine[];
   totalDuration: number;
   engine: string; // "local" | "provider-name"
+  // informações extras do roteiro estruturado
+  scenario?: string;
+  estimatedDuration?: string;
+  cast: string[]; // todos os personagens citados no roteiro
+  sourceFormat: "structured" | "plain";
 }
 
 export type RenderStatus = "idle" | "rendering" | "done" | "error";

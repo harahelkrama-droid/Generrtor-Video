@@ -13,13 +13,34 @@ interface Props {
   voices: SpeechSynthesisVoice[];
 }
 
-const EXAMPLE = `Comece com uma pergunta que prenda a atenção no primeiro segundo.
+const EXAMPLE = `Título: Um Natal Especial em Wuling
+Duração estimada: 50 a 60 segundos
+Cenário: Um pátio tradicional de Wuling decorado com lanternas e luzes natalinas improvisadas pela Endfield.
 
-Explique de forma simples o que as pessoas vão aprender ou sentir ao assistir até o final.
+[0:00 - 0:10] Cena 1: Abertura e Diplomacia
+Visual: Endministrator e Zhuang Fangyi observam uma grande árvore decorada no centro do pátio.
+Zhuang Fangyi: (Sorrindo, serena) "Devo admitir, Endministrator... misturar as tradições de Wuling com essa celebração da Endfield trouxe uma paz rara para a região."
+Endministrator: "Todo mundo merece uma pausa depois de tanto trabalho, Zhuang Fangyi."
 
-Mostre um exemplo concreto, passo a passo, do que está sendo apresentado.
+[0:10 - 0:20] Cena 2: Logística vs. Empolgação
+Visual: Perlica chega conferindo um tablet enquanto Chen Qianyu passa correndo atrás dela carregando uma pilha enorme de caixas de presente.
+Perlica: "Os suprimentos festivos chegaram dentro do prazo. Só... tente não derrubar os presentes antes da hora, Chen."
+Chen Qianyu: "Relaxa, Perlica! É tudo treinamento de equilíbrio!"
 
-Finalize com um chamado para a ação, convidando a pessoa a seguir e compartilhar.`;
+[0:20 - 0:32] Cena 3: O Toque Gelado de Last Rite
+Visual: Todos olham para a árvore sem neve. Last Rite se aproxima em silêncio, ergue sua espada grande e libera uma aura Cryo suave que cobre os galhos e o chão com cristais de gelo brilhantes.
+Last Rite: (Tom calmo e sério) "Um rito de inverno... pede o silêncio da geada."
+Chen Qianyu: "Uau! Ficou perfeito!"
+
+[0:32 - 0:45] Cena 4: O Show de Natal de Liino
+Visual: As luzes da árvore piscam no ritmo de uma batida elétrica. Liino aparece no centro com seu microfone, animando todo mundo.
+Liino: (Super animada) "Agora sim o palco está pronto! Preparem-se para o concerto especial de Natal de Talos-II!"
+Efeito sonoro: Acorde musical brilhante.
+
+[0:45 - 0:55] Cena 5: Encerramento
+Visual: Todos os seis personagens se reúnem em frente à árvore iluminada e congelada, olhando para a câmera.
+Todos juntos: "Feliz Natal!"
+Texto na tela: Boas Festas — Arknights: Endfield`;
 
 const TONES: { value: Tone; label: string }[] = [
   { value: "envolvente", label: "Envolvente" },
@@ -59,7 +80,9 @@ export default function ScriptStep({
           onChange={(e) => setScript(e.target.value)}
         />
         <p className="mt-2 text-xs text-slate-400">
-          Divida o roteiro em parágrafos — cada parágrafo vira uma cena com imagem, áudio e legenda.
+          Use o formato estruturado (exemplo acima): Título, Duração estimada,
+          Cenário e cenas com [tempo], Visual e diálogos por personagem. A IA gera
+          as imagens fielmente aos personagens citados — sem inventar nenhum.
         </p>
         {error && (
           <p className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">

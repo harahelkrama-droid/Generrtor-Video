@@ -26,6 +26,37 @@ publicação, com aprovação humana em cada etapa e agendamento para Instagram 
 9. **Publicar** — os vídeos são agendados no **melhor horário do dia da semana**
    para cada plataforma, maximizando a visualização.
 
+## Formato do roteiro
+
+O roteiro pode ser um texto livre (cada parágrafo vira uma cena) ou o **formato
+estruturado**, que garante que a IA gere as imagens **fielmente aos personagens
+citados** — sem inventar nenhum:
+
+```
+Título: Um Natal Especial em Wuling
+Duração estimada: 50 a 60 segundos
+Cenário: Um pátio tradicional de Wuling decorado com lanternas.
+
+[0:00 - 0:10] Cena 1: Abertura e Diplomacia
+Visual: Endministrator e Zhuang Fangyi observam uma grande árvore decorada.
+Zhuang Fangyi: (Sorrindo) "Devo admitir, Endministrator... trouxe uma paz rara."
+Endministrator: "Todo mundo merece uma pausa depois de tanto trabalho."
+
+[0:10 - 0:20] Cena 2: ...
+Visual: ...
+Personagem: "diálogo"
+
+Efeito sonoro: ...
+Texto na tela: ...
+```
+
+- **Cenário** define o ambiente de todas as imagens.
+- Cada **Cena** tem `[tempo]`, título e `Visual:` — a imagem é gerada a partir
+  dessa descrição, com os personagens citados.
+- **Personagens** são extraídos dos diálogos (`Nome: "..."`) e das visuais —
+  a IA só usa os citados no roteiro.
+- `Efeito sonoro` e `Texto na tela` são respeitados na montagem.
+
 ## GitHub Pages
 
 O site está configurado para ser publicado no **GitHub Pages** automaticamente:
