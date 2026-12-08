@@ -27,6 +27,20 @@ export default function ReviewStep({
           Confira os resultados antes da montagem. Marque as duas etapas como
           aprovadas para liberar a criação do vídeo.
         </p>
+        {analysis.cast.length > 0 && (
+          <div className="mt-3">
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
+              Personagens do roteiro (mantidos fielmente nas imagens)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {analysis.cast.map((c) => (
+                <span key={c} className="chip text-[11px] border-violet-400/30 bg-violet-500/10 text-violet-100">
+                  🧑 {c}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

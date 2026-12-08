@@ -4,8 +4,9 @@ import type { Scene } from "@/lib/types";
 // Renderização de cenas animadas em Canvas.
 // Funções puras sem dependência de DOM/React: usadas pelo componente de
 // preview (animação em tempo real) e pelo gravador do vídeo final.
-// Cada cena tem: fundo em gradiente animado, motif cinético, título com glow
-// e legenda na parte inferior. Nada é estático.
+// Cada cena tem: fundo em gradiente animado, motif cinético, título com glow,
+// personagens citados no roteiro (chips), legenda na parte inferior e, quando
+// o roteiro indica, o texto exibido na tela. Nada é estático.
 // ---------------------------------------------------------------------------
 
 const PALETTES: Record<
@@ -266,6 +267,89 @@ function drawCaption(
 }
 
 /**
+ * Pinta os chips de personagens citados na cena (fiéis ao roteiro, sem
+ * inventar nomes).
+ */
+function drawCast(
+  ctx: CanvasRenderingContext2D,
+  characters: string[],
+  t: number,
+  w: number,
+  h: number
+) {
+  if (!characters.length) return;
+  ctx.save();
+  const fontSize = Math.max(10, Math.min(w * 0.022, 22));
+  ctx.font = `600 ${fontSize}px Inter, "Segoe UI", Arial, sans-serif`;
+  ctx.textBaseline = "middle";
+
+  let x = w * 0.04;
+  const y = h * 0.055;
+  const padX = fontSize * 0.9;
+  const padY = fontSize * 0.5;
+
+  for (const name of characters) {
+    const textW = ctx.measureText(name).width;
+    const chipW = textW + padX * 2;
+    const chipH = fontSize * 1.9;
+
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 1.5;
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, chipW, chipH, fontSize * 0.9);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillRect(x, y, chipW, chipH);
+      ctx.strokeRect(x, y, chipW, chipH);
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText(name, x + chipW / 2, y + chipH / 2);
+
+    x += chipW + fontSize * 0.6;
+    if (x > w * 0.92) break;
+  }
+  ctx.restore();
+}
+
+/**
+ * Texto exibido na tela (indicado no roteiro com "Texto na tela: ..."),
+ * exibido grande e destacado — ex.: o encerramento "Boas Festas — ...".
+ */
+function drawOnScreenText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  t: number,
+  w: number,
+  h: number
+) {
+  if (!text.trim()) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // divide em linhas se for longo
+  const fontSize = Math.max(18, Math.min(w * 0.05, 46));
+  ctx.font = `800 ${fontSize}px Inter, "Segoe UI", Arial, sans-serif`;
+  const lines = wrapText(ctx, text, w * 0.86);
+  const lineH = fontSize * 1.3;
+  let y = h * 0.55 - ((lines.length - 1) * lineH) / 2;
+
+  ctx.shadowColor = "rgba(255,255,255,0.6)";
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = "#ffffff";
+  for (const line of lines) {
+    y += lineH;
+    ctx.fillText(line, w / 2, y);
+  }
+  ctx.restore();
+}
+
+/**
  * Pinta um frame completo de uma cena.
  * t = tempo local da cena em segundos.
  */
@@ -280,7 +364,9 @@ export function drawSceneFrame(
   drawBackground(ctx, scene, t, w, h);
   drawMotif(ctx, scene, t, w, h);
   drawTitle(ctx, scene, t, w, h);
+  drawCast(ctx, scene.characters, t, w, h);
   drawCaption(ctx, caption ?? "", t, w, h);
+  drawOnScreenText(ctx, scene.onScreenText ?? "", t, w, h);
 }
 
 export function makeCanvas(w: number, h: number): HTMLCanvasElement {
