@@ -11,7 +11,7 @@ import type {
 } from "@/lib/types";
 import { buildVariant, makeCover, renderVideo } from "@/lib/videoRenderer";
 import { createSchedule } from "@/lib/publish";
-import { analyzeScriptLocal } from "@/lib/aiEngine";
+import { analyzeScriptLocal, improveScript } from "@/lib/aiEngine";
 import Stepper from "@/components/Stepper";
 import ScriptStep from "@/components/ScriptStep";
 import AnalyzeStep from "@/components/AnalyzeStep";
@@ -49,6 +49,9 @@ export default function Home() {
   const [reached, setReached] = useState(0);
 
   const [script, setScript] = useState("");
+  const [improving, setImproving] = useState(false);
+  const [improveChanges, setImproveChanges] = useState<string[]>([]);
+  const [showImproved, setShowImproved] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -88,6 +91,20 @@ export default function Home() {
     },
     []
   );
+
+  const handleImprove = useCallback(() => {
+    setImproving(true);
+    try {
+      const { script: improved, changes } = improveScript(script);
+      setScript(improved);
+      setImproveChanges(changes);
+      setShowImproved(true);
+    } catch (e) {
+      setAnalyzeError(e instanceof Error ? e.message : "Não foi possível melhorar o roteiro.");
+    } finally {
+      setImproving(false);
+    }
+  }, [script]);
 
   const analyze = useCallback(async () => {
     setAnalyzeError("");
@@ -305,6 +322,10 @@ export default function Home() {
             loading={analyzing}
             error={analyzeError}
             onAnalyze={analyze}
+            onImprove={handleImprove}
+            improving={improving}
+            improveChanges={improveChanges}
+            showImproved={showImproved}
             voices={voices}
           />
         )}

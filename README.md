@@ -59,6 +59,11 @@ Texto na tela: ...
 
 ## GitHub Pages
 
+> **Dica:** no passo 1, o botão **"⚡ Melhorar roteiro"** normaliza o roteiro —
+> completa cenário, intervalos de tempo, descrições `Visual` e diálogos bem
+> formados (e converte roteiro livre para o formato estruturado), deixando os
+> prompts da IA corretos antes da análise.
+
 O site está configurado para ser publicado no **GitHub Pages** automaticamente:
 
 - `.github/workflows/deploy.yml` builda a exportação estática (com `basePath`
