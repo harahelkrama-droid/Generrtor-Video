@@ -30,7 +30,8 @@ export default function SceneAudio({ scene, voiceId }: Props) {
 
   const hearNarration = () => {
     stopAll();
-    speakNarration(scene.narration, voiceId);
+    // fala a versão com pronúncia ajustada (nomes dos personagens corretos)
+    speakNarration(scene.spokenNarration || scene.narration, voiceId);
   };
 
   const playTrack = async () => {

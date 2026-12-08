@@ -50,6 +50,21 @@ export default function AnalyzeStep({ analysis }: Props) {
           </div>
         )}
 
+        {Object.keys(analysis.pronunciations ?? {}).length > 0 && (
+          <div className="mt-3">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+              Pronúncia da voz (para o áudio da narração)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(analysis.pronunciations).map(([name, pron]) => (
+                <span key={name} className="chip border-emerald-400/30 bg-emerald-500/10 text-emerald-100">
+                  🔊 {name} → {pron}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-3 flex flex-wrap gap-2">
           <span className="chip">Tom: {analysis.tone}</span>
           <span className="chip">Público: {analysis.audience}</span>
