@@ -100,6 +100,9 @@ body {
   gap: 20px;
   position: sticky;
   top: 16px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .panel-block h2 {

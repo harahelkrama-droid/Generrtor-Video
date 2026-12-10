@@ -12,6 +12,12 @@ tudo acontece no seu dispositivo.
 | ❄️ **Re:Zero** | Melancolia gelada: azul frio, névoa no topo, tons cinematográficos |
 | 📺 **Persona 4** | TV do mundo: amarelo vintage, sépia quente, linhas de scan de CRT |
 | 🃏 **Persona 5** | Ladrões fantasma: vermelho + preto, contraste dramático, faixas diagonais |
+| ⚔️ **Fate/Zero** | Noite de servos: azul-marinho sombrio, brilho dourado, partículas de comandos |
+| 🌅 **Fate/stay night** | Unlimited Blade Works: céu carmesim, névoa quente de deserto, sépia dramático |
+| 🍥 **Naruto** | Vila da Folha: laranja quente + verde folha, brasa de chakra |
+| 🐉 **Dragon Ball** | Ki dourado: laranja + céu azul, aura de Super Saiyajin subindo |
+| 💙 **KonoSuba** | Caos alegre: cores super saturadas, brilhos ciano e magenta, leve |
+| 🐉 **Dragon Maid** | Kobayashi: pastel aconchegante, névoa quente, clima doméstico |
 
 ## Como usar
 

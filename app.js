@@ -76,10 +76,112 @@ const THEMES = {
     vignette: 0.58,
     badge: { text: "PERSONA 5", fg: "#fafafa", bg: "rgba(153,27,27,0.9)", bar: "#fafafa" },
   },
+
+  fatezero: {
+    id: "fatezero",
+    name: "Fate/Zero",
+    tagline: "Noite de servos · azul-marinho e ouro",
+    color: "#fbbf24",
+    swatch: "linear-gradient(135deg,#020617 0%,#1e3a8a 45%,#fbbf24 100%)",
+    filter: { brightness: 0.93, contrast: 1.3, saturate: 0.95, hue: -8, sepia: 0.04, gray: 0.04 },
+    overlays: [
+      { op: "soft-light", angle: 135, stops: [["rgba(15,23,63,0.95)", 0], ["rgba(51,65,85,0.5)", 1]] },
+      { op: "screen", angle: 200, stops: [["rgba(251,191,36,0.3)", 0], ["rgba(0,0,0,0)", 0.6]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.6], ["rgba(10,15,35,0.55)", 1]] },
+    ],
+    sparks: { color: "rgba(251,191,36,0.55)", color2: "rgba(147,197,253,0.4)" },
+    vignette: 0.6,
+    badge: { text: "FATE/ZERO", fg: "#fef3c7", bg: "rgba(15,23,42,0.88)", bar: "#fbbf24" },
+  },
+
+  fatestay: {
+    id: "fatestay",
+    name: "Fate/stay night",
+    tagline: "Unlimited Blade Works · céu carmesim",
+    color: "#fb923c",
+    swatch: "linear-gradient(135deg,#1c1917 0%,#b91c1c 45%,#fb923c 100%)",
+    filter: { brightness: 1.0, contrast: 1.32, saturate: 1.22, hue: -14, sepia: 0.12, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 150, stops: [["rgba(127,29,29,0.95)", 0], ["rgba(253,186,116,0.5)", 1]] },
+      { op: "screen", angle: 90, stops: [["rgba(251,146,60,0.32)", 0], ["rgba(0,0,0,0)", 0.58]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.6], ["rgba(60,20,10,0.5)", 1]] },
+    ],
+    mist: "253,186,116",
+    vignette: 0.52,
+    badge: { text: "FATE/STAY NIGHT", fg: "#fff1f2", bg: "rgba(127,29,29,0.9)", bar: "#fb923c" },
+  },
+
+  konosuba: {
+    id: "konosuba",
+    name: "KonoSuba",
+    tagline: "Caos alegre · cores saturadas",
+    color: "#22d3ee",
+    swatch: "linear-gradient(135deg,#0ea5e9 0%,#a855f7 50%,#fde047 100%)",
+    filter: { brightness: 1.07, contrast: 1.12, saturate: 1.45, hue: 6, sepia: 0, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 120, stops: [["rgba(14,165,233,0.85)", 0], ["rgba(253,224,71,0.55)", 1]] },
+      { op: "overlay", angle: 45, stops: [["rgba(168,85,247,0.35)", 0], ["rgba(0,0,0,0)", 0.7]] },
+      { op: "screen", angle: 200, stops: [["rgba(255,255,255,0.16)", 0], ["rgba(0,0,0,0)", 0.5]] },
+    ],
+    sparks: { color: "rgba(34,211,238,0.5)", color2: "rgba(232,121,249,0.45)" },
+    vignette: 0.3,
+    badge: { text: "KONOSUBA", fg: "#082f49", bg: "rgba(34,211,238,0.92)", bar: "#a855f7" },
+  },
+
+  maid: {
+    id: "maid",
+    name: "Dragon Maid",
+    tagline: "Kobayashi · pastel aconchegante",
+    color: "#f472b6",
+    swatch: "linear-gradient(135deg,#fda4af 0%,#fef2f2 45%,#86efac 100%)",
+    filter: { brightness: 1.07, contrast: 1.06, saturate: 1.18, hue: 0, sepia: 0.05, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 140, stops: [["rgba(244,114,182,0.75)", 0], ["rgba(134,239,172,0.5)", 1]] },
+      { op: "screen", angle: 90, stops: [["rgba(255,247,237,0.26)", 0], ["rgba(0,0,0,0)", 0.6]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.65], ["rgba(80,50,60,0.35)", 1]] },
+    ],
+    mist: "255,247,237",
+    vignette: 0.32,
+    badge: { text: "DRAGON MAID", fg: "#fff1f2", bg: "rgba(244,63,94,0.9)", bar: "#22c55e" },
+  },
+
+  dragonball: {
+    id: "dragonball",
+    name: "Dragon Ball",
+    tagline: "Ki dourado · laranja e céu azul",
+    color: "#f97316",
+    swatch: "linear-gradient(135deg,#1d4ed8 0%,#f97316 55%,#fde047 100%)",
+    filter: { brightness: 1.03, contrast: 1.3, saturate: 1.38, hue: -6, sepia: 0, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 135, stops: [["rgba(194,65,12,0.9)", 0], ["rgba(56,189,248,0.5)", 1]] },
+      { op: "overlay", angle: 30, stops: [["rgba(249,115,22,0.4)", 0], ["rgba(0,0,0,0)", 0.7]] },
+      { op: "multiply", angle: 90, stops: [["rgba(255,255,255,0)", 0.6], ["rgba(30,40,90,0.45)", 1]] },
+    ],
+    aura: { rgb: "253,224,71", a: 0.5 },
+    vignette: 0.5,
+    badge: { text: "DRAGON BALL", fg: "#1c1917", bg: "rgba(249,115,22,0.92)", bar: "#1d4ed8" },
+  },
+
+  naruto: {
+    id: "naruto",
+    name: "Naruto",
+    tagline: "Vila da Folha · laranja e verde",
+    color: "#fb923c",
+    swatch: "linear-gradient(135deg,#14532d 0%,#f97316 50%,#fbbf24 100%)",
+    filter: { brightness: 1.02, contrast: 1.22, saturate: 1.25, hue: 4, sepia: 0.06, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 135, stops: [["rgba(154,52,18,0.9)", 0], ["rgba(74,222,128,0.45)", 1]] },
+      { op: "screen", angle: 200, stops: [["rgba(251,146,60,0.26)", 0], ["rgba(0,0,0,0)", 0.6]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.62], ["rgba(40,30,15,0.45)", 1]] },
+    ],
+    sparks: { color: "rgba(251,146,60,0.5)", color2: "rgba(74,222,128,0.4)" },
+    vignette: 0.46,
+    badge: { text: "NARUTO", fg: "#1c1917", bg: "rgba(251,146,60,0.92)", bar: "#166534" },
+  },
 };
 
 /* Ordena os temas na ordem que aparecem no painel. */
-const THEME_ORDER = ["jjk", "rezero", "p4", "p5"];
+const THEME_ORDER = ["jjk", "rezero", "p4", "p5", "fatezero", "fatestay", "naruto", "dragonball", "konosuba", "maid"];
 
 const FORMATS = [
   { id: "original", label: "Original", w: 0, h: 0 },
@@ -398,15 +500,32 @@ function drawStripes(ctx, w, h, k) {
   ctx.restore();
 }
 
-/** Névoa suave no topo (Re:Zero). */
-function drawMist(ctx, w, h, k) {
+/** Névoa suave no topo (Re:Zero, Fate, Dragon Maid). Aceita cor "r,g,b". */
+function drawMist(ctx, w, h, k, rgb = "186,230,253") {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   const g = ctx.createLinearGradient(0, 0, 0, h * 0.55);
-  g.addColorStop(0, `rgba(186,230,253,${0.3 * k})`);
-  g.addColorStop(1, "rgba(186,230,253,0)");
+  g.addColorStop(0, `rgba(${rgb},${0.3 * k})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h * 0.55);
+  ctx.restore();
+}
+
+/** Aura de ki subindo do centro-inferior (Dragon Ball). */
+function drawAura(ctx, w, h, k, aura) {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = k;
+  const cx = w / 2;
+  const cy = h * 0.78;
+  const r = Math.hypot(w, h) * 0.62;
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, `rgba(${aura.rgb},${aura.a})`);
+  g.addColorStop(0.45, `rgba(${aura.rgb},${aura.a * 0.35})`);
+  g.addColorStop(1, `rgba(${aura.rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
   ctx.restore();
 }
 
@@ -504,10 +623,11 @@ function renderTo(canvas, W, H) {
   }
 
   // 3) Extras específicos do tema.
-  if (theme.mist) drawMist(ctx, W, H, k);
+  if (theme.mist) drawMist(ctx, W, H, k, theme.mist === true ? undefined : theme.mist);
   if (theme.scanlines) drawScanlines(ctx, W, H, k);
   if (theme.stripes) drawStripes(ctx, W, H, k);
   if (theme.sparks) drawSparks(ctx, W, H, k, state.fileName + W);
+  if (theme.aura) drawAura(ctx, W, H, k, theme.aura);
 
   // 4) Vinheta + granulação.
   drawVignette(ctx, W, H, theme.vignette * k);
