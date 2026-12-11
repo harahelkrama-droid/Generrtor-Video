@@ -178,10 +178,61 @@ const THEMES = {
     vignette: 0.46,
     badge: { text: "NARUTO", fg: "#1c1917", bg: "rgba(251,146,60,0.92)", bar: "#166534" },
   },
+
+  demonslayer: {
+    id: "demonslayer",
+    name: "Demon Slayer",
+    tagline: "Respiração do Sol · carmesim e brasa",
+    color: "#ef4444",
+    swatch: "linear-gradient(135deg,#0c0a09 0%,#991b1b 45%,#f97316 100%)",
+    filter: { brightness: 0.95, contrast: 1.32, saturate: 1.18, hue: -10, sepia: 0.05, gray: 0.05 },
+    overlays: [
+      { op: "soft-light", angle: 135, stops: [["rgba(69,10,10,0.95)", 0], ["rgba(249,115,22,0.5)", 1]] },
+      { op: "screen", angle: 200, stops: [["rgba(220,38,38,0.28)", 0], ["rgba(0,0,0,0)", 0.6]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.6], ["rgba(28,10,10,0.55)", 1]] },
+    ],
+    sparks: { color: "rgba(251,113,133,0.55)", color2: "rgba(253,110,10,0.5)" },
+    vignette: 0.6,
+    badge: { text: "DEMON SLAYER", fg: "#fff1f2", bg: "rgba(127,29,29,0.9)", bar: "#fb923c" },
+  },
+
+  spyfamily: {
+    id: "spyfamily",
+    name: "Spy × Family",
+    tagline: "Espionagem elegante · verde e rosa",
+    color: "#34d399",
+    swatch: "linear-gradient(135deg,#134e4a 0%,#6ee7b7 45%,#fda4af 100%)",
+    filter: { brightness: 1.03, contrast: 1.1, saturate: 1.1, hue: 6, sepia: 0.12, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 130, stops: [["rgba(20,83,75,0.9)", 0], ["rgba(253,164,175,0.5)", 1]] },
+      { op: "overlay", angle: 40, stops: [["rgba(16,185,129,0.3)", 0], ["rgba(0,0,0,0)", 0.7]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.65], ["rgba(30,45,40,0.4)", 1]] },
+    ],
+    mist: "255,240,245",
+    vignette: 0.4,
+    badge: { text: "SPY x FAMILY", fg: "#052e2b", bg: "rgba(110,231,183,0.92)", bar: "#fda4af" },
+  },
+
+  onepiece: {
+    id: "onepiece",
+    name: "One Piece",
+    tagline: "Grand Line · oceano e pôr do sol",
+    color: "#38bdf8",
+    swatch: "linear-gradient(135deg,#0c4a6e 0%,#0ea5e9 45%,#fbbf24 100%)",
+    filter: { brightness: 1.05, contrast: 1.2, saturate: 1.35, hue: -6, sepia: 0.08, gray: 0 },
+    overlays: [
+      { op: "soft-light", angle: 140, stops: [["rgba(12,74,110,0.9)", 0], ["rgba(251,191,36,0.55)", 1]] },
+      { op: "screen", angle: 180, stops: [["rgba(56,189,248,0.25)", 0], ["rgba(0,0,0,0)", 0.55]] },
+      { op: "multiply", angle: 0, stops: [["rgba(255,255,255,0)", 0.6], ["rgba(20,50,80,0.45)", 1]] },
+    ],
+    aura: { rgb: "251,191,36", a: 0.35 },
+    vignette: 0.45,
+    badge: { text: "ONE PIECE", fg: "#1c1917", bg: "rgba(251,191,36,0.92)", bar: "#0ea5e9" },
+  },
 };
 
 /* Ordena os temas na ordem que aparecem no painel. */
-const THEME_ORDER = ["jjk", "rezero", "p4", "p5", "fatezero", "fatestay", "naruto", "dragonball", "konosuba", "maid"];
+const THEME_ORDER = ["jjk", "rezero", "p4", "p5", "fatezero", "fatestay", "naruto", "dragonball", "konosuba", "maid", "demonslayer", "spyfamily", "onepiece"];
 
 const FORMATS = [
   { id: "original", label: "Original", w: 0, h: 0 },

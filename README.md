@@ -18,6 +18,9 @@ tudo acontece no seu dispositivo.
 | 🐉 **Dragon Ball** | Ki dourado: laranja + céu azul, aura de Super Saiyajin subindo |
 | 💙 **KonoSuba** | Caos alegre: cores super saturadas, brilhos ciano e magenta, leve |
 | 🐉 **Dragon Maid** | Kobayashi: pastel aconchegante, névoa quente, clima doméstico |
+| ⛩️ **Demon Slayer** | Respiração do Sol: carmesim sombrio, brasas de fogo subindo, vinheta forte |
+| 🕵️ **Spy × Family** | Espionagem elegante: verde musgo + rosa suave, névoa clara, toque vintage |
+| 🏴‍☠️ **One Piece** | Grand Line: azul oceano + sol dourado, cores vibrantes de aventura |
 
 ## Como usar
 
