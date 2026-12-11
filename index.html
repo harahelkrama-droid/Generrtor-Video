@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Photo Studio — Edite fotos com temas de anime</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">刃</span>
+      <div class="brand-text">
+        <h1>Anime Photo Studio</h1>
+        <p>10 temas de anime: Jujutsu Kaisen, Naruto, Dragon Ball, Fate, KonoSuba & mais</p>
+      </div>
+    </div>
+    <a class="ig-pill" href="https://www.instagram.com/" target="_blank" rel="noopener">feito para o Instagram</a>
+  </header>
+
+  <main class="layout">
+    <!-- Painel esquerdo: temas e ajustes -->
+    <aside class="panel">
+      <section class="panel-block">
+        <h2>1. Escolha o tema</h2>
+        <div class="themes" id="themes" role="radiogroup" aria-label="Temas de anime"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>2. Ajuste a intensidade</h2>
+        <label class="slider-row">
+          <span>Força do tema <b id="intensityVal">100%</b></span>
+          <input type="range" id="intensity" min="0" max="100" value="100" />
+        </label>
+        <label class="slider-row">
+          <span>Brilho <b id="brightnessVal">0</b></span>
+          <input type="range" id="brightness" min="-40" max="40" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>Contraste <b id="contrastVal">0</b></span>
+          <input type="range" id="contrast" min="-40" max="60" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>Cor <b id="saturationVal">0</b></span>
+          <input type="range" id="saturation" min="-60" max="80" value="0" />
+        </label>
+      </section>
+
+      <section class="panel-block">
+        <h2>3. Formato do post</h2>
+        <div class="formats" id="formats" role="radiogroup" aria-label="Formato do post"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>4. Extras</h2>
+        <label class="check-row">
+          <input type="checkbox" id="badge" checked />
+          <span>Selo do tema na foto</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="grain" checked />
+          <span>Granulação (textura de filme)</span>
+        </label>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" id="downloadBtn" disabled>Baixar foto (PNG)</button>
+        <button class="btn ghost" id="resetBtn" disabled>Recomeçar</button>
+      </div>
+    </aside>
+
+    <!-- Área central: upload + preview -->
+    <section class="stage">
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <div class="drop-inner" id="dropInner">
+          <div class="drop-icon">📷</div>
+          <p class="drop-title">Envie sua foto</p>
+          <p class="drop-sub">Arraste e solte aqui, ou <u>clique para escolher</u><br/>JPG, PNG ou WEBP</p>
+        </div>
+        <canvas id="preview" class="preview hidden"></canvas>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <p class="hint" id="hint">Sua foto é processada apenas no seu navegador — nada é enviado para servidores.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Anime Photo Studio · 10 temas de anime · 100% offline
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
